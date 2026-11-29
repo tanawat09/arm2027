@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8"><link rel="icon" type="image/png" sizes="64x64" href="assets/earn-arm-icon-64.png"><link rel="apple-touch-icon" href="assets/earn-arm-icon-180.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fffaf4">
   <meta name="description" content="EARN & ARM · ขอเชิญร่วมงานมงคลสมรส ครูเอิญและครูอาร์ม วันเสาร์ที่ 23 มกราคม 2570 ณ บ้านยางพัฒนา จังหวัดบุรีรัมย์">
@@ -310,13 +310,52 @@
     @keyframes nowPulse{from{box-shadow:0 0 0 0 #e8a04fcc}to{box-shadow:0 0 0 12px #e8a04f00}}
     @media(prefers-reduced-motion:reduce){.flip-leaf,.flip-leaf-in,.heart-dock.is-pop,#schedule .event.is-now .event-dot{animation:none}}
   </style>
+  <style id="card-moments">
+    /* Wording that only applies before or after the wedding day. */
+    html:not(.after-wedding) .only-after,html.after-wedding .only-before{display:none!important}
+
+    /* 6. Guest name in gold ink. */
+    #coverGuest.has-guest .guest-dear{display:block;font:500 15px var(--sans);letter-spacing:.06em;opacity:.85}
+    .guest-ink{position:relative;display:inline-block;margin-top:4px;font:700 36px/1.45 var(--thai-script)}
+    .guest-ink-text{display:inline-block;padding:0 .14em;text-shadow:none;color:transparent;background:linear-gradient(100deg,#c8964f 0%,#f7e1a8 28%,#b8833f 52%,#f5d894 76%,#c8964f 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 10px #000000a6);clip-path:inset(-40% 100% -40% -20%);animation:inkWrite 2.4s .7s cubic-bezier(.5,.1,.4,1) forwards,inkShine 4s 3.4s ease-in-out infinite}
+    .guest-ink-pen{position:absolute;top:52%;left:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,#fffbe9 0,#f6cf86 42%,#f6cf8600 72%);box-shadow:0 0 16px 5px #f6d08a8c;opacity:0;pointer-events:none;animation:inkPen 2.4s .7s cubic-bezier(.5,.1,.4,1) forwards}
+    @keyframes inkWrite{to{clip-path:inset(-40% -20% -40% -20%)}}
+    @keyframes inkPen{0%{left:0;opacity:1;transform:translateY(0)}20%{transform:translateY(-7px)}40%{transform:translateY(5px)}60%{transform:translateY(-6px)}80%{transform:translateY(4px)}92%{opacity:1}100%{left:100%;opacity:0;transform:translateY(0)}}
+    @keyframes inkShine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+    @media(max-width:640px){.guest-ink{font-size:31px}}
+
+    /* 7. Hero photo: a slow zoom once the cover opens. */
+    .hero-photo-frame{display:block;overflow:hidden;border-radius:999px 999px 8px 8px;box-shadow:0 26px 60px #8a52302b;transform:translateZ(0)}
+    .hero-photo-frame .hero-photo{display:block;width:100%;box-shadow:none;transform-origin:50% 42%}
+    html:not(.cover-on) .hero-photo-frame .hero-photo{animation:heroZoom 11s cubic-bezier(.22,.6,.3,1) .2s both}
+    @keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+    /* 8. Ribbon on the day: what is on now, and a tap goes to the schedule. */
+    a.today-ribbon{text-decoration:none;text-align:center;line-height:1.5}
+    .ribbon-now{display:block;font-size:12px;font-weight:600;margin-top:2px}
+    .ribbon-now:empty{display:none}
+
+    @media(prefers-reduced-motion:reduce){.guest-ink-text{clip-path:none;animation:none}.guest-ink-pen{display:none}.hero-photo-frame .hero-photo{animation:none!important}}
+  </style>
+  <style id="readability">
+    /* Older guests read this card on phones: nothing a guest needs to read is under 11px. */
+    .footer{font-size:11px}
+    .maker p{font-size:12px}
+    .countdown-note,.countdown small,.hero-note,.hero .date-line,.date-block .side,.event p,.dress-code p,.location-note,.gallery-controls>span,.film-overlay small,.wishes-primary small{font-size:12px}
+    .family-note{font-size:13px}
+    .media-caption,.wishes-banner>small{font-size:11px}
+    .small-button.header-wish{font-size:12px}
+    .courtesy-note{font-size:12px!important}
+    .nickname{white-space:nowrap}
+    .film.is-empty{display:none}
+  </style>
 </head>
 <body>
   <div class="cover" id="cover" role="dialog" aria-modal="true" aria-label="หน้าปกการ์ดเชิญ">
     <div class="cover-door left" aria-hidden="true"><div class="cover-scene"><img class="cover-blur" src="assets/earn-arm-save-the-date.jpg" alt=""><img class="cover-photo" src="assets/earn-arm-save-the-date.jpg" alt=""></div></div>
     <div class="cover-door right" aria-hidden="true"><div class="cover-scene"><img class="cover-blur" src="assets/earn-arm-save-the-date.jpg" alt=""><img class="cover-photo" src="assets/earn-arm-save-the-date.jpg" alt=""></div></div>
     <div class="cover-panel">
-      <p class="cover-to" id="coverTo"><small>With love, we invite you</small><span id="coverGuest">ขอเรียนเชิญร่วมงานมงคลสมรส</span></p>
+      <p class="cover-to" id="coverTo"><small><span class="only-before">With love, we invite you</span><span class="only-after">With love, thank you</span></small><span id="coverGuest"><span class="only-before">ขอเรียนเชิญร่วมงานมงคลสมรส</span><span class="only-after">ขอบคุณที่มาร่วมเป็นส่วนหนึ่งของวันสำคัญ</span></span></p>
       <button class="cover-seal" id="coverOpen" aria-label="เปิดการ์ดเชิญ"><img class="cover-seal-logo" src="assets/earn-arm-monogram.png" alt="" width="483" height="337"></button>
       <p class="cover-hint">แตะตราประทับเพื่อเปิดการ์ด</p>
     </div>
@@ -332,7 +371,7 @@
     <main>
       <section class="hero" id="home" aria-label="การ์ดเชิญงานแต่งงาน">
         <div class="hero-copy">
-          <p class="today-ribbon" id="todayRibbon" hidden>วันนี้วันแต่งงานของเรา ♡ ขอบคุณที่มาร่วมยินดี</p>
+          <a class="today-ribbon" id="todayRibbon" href="#schedule" hidden><span class="only-before">วันนี้วันแต่งงานของเรา ♡ ขอบคุณที่มาร่วมยินดี</span><span class="only-after">ขอบคุณที่มาร่วมยินดีในวันสำคัญของเรา ♡</span><small class="ribbon-now" id="ribbonNow"></small></a>
           <svg class="tiny-sprig" viewBox="0 0 100 70" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M18 61Q49 39 77 7M40 45Q17 47 17 28Q39 29 40 45M52 33Q34 28 40 12Q57 17 52 33M62 23Q66 6 84 9Q82 26 62 23M45 41Q64 27 77 41Q63 54 45 41M30 53Q39 54 45 65Q29 70 23 58"/></svg>
           <p class="eyebrow">The wedding celebration of</p>
           <h1><span data-text="brideEn">Earn</span> <span class="amp">&</span> <span data-text="groomEn">Arm</span></h1>
@@ -342,7 +381,7 @@
           <a class="button wishes-primary" href="wishes.html" data-guestbook-link><span class="wish-heart" aria-hidden="true">♡</span><span>ร่วมแสดงความยินดี<br><small>กับคู่บ่าวสาว</small></span><span class="arrow" aria-hidden="true">↗</span></a>
           <small class="hero-note">A little moment. A lifetime of love.</small>
         </div>
-        <div class="hero-art"><img id="heroPhoto" class="hero-photo" src="assets/earn-arm-save-the-date.jpg" alt="การ์ด Save the Date ของ Earn และ Arm"><div class="circle-seal" aria-hidden="true"><small>THE WEDDING OF</small><strong><span data-initial="bride">E</span> & <span data-initial="groom">A</span></strong><small>WITH LOVE, ALWAYS</small></div><span class="photo-label">Our forever starts here</span></div>
+        <div class="hero-art"><span class="hero-photo-frame"><img id="heroPhoto" class="hero-photo" src="assets/earn-arm-save-the-date.jpg" alt="การ์ด Save the Date ของ Earn และ Arm"></span><div class="circle-seal" aria-hidden="true"><small>THE WEDDING OF</small><strong><span data-initial="bride">E</span> & <span data-initial="groom">A</span></strong><small>WITH LOVE, ALWAYS</small></div><span class="photo-label">Our forever starts here</span></div>
       </section>
     </main>
   </div>
@@ -360,7 +399,7 @@
       <button class="original-link" id="originalButton" type="button"><img id="originalThumb" src="assets/earn-arm-invitation.jpg" alt="" width="40" height="56"><span><strong>ดูการ์ดเชิญฉบับเต็ม</strong><small>การ์ดจริงที่พิมพ์แจก แตะเพื่อขยาย</small></span><span class="original-arrow" aria-hidden="true">↗</span></button>
       <div class="date-block"><div class="side" id="dayName">วันเสาร์</div><div class="number" id="dateNumber">23</div><div class="side" id="monthYear">มกราคม<br>2570</div></div>
       <div class="countdown" id="countdown" aria-label="นับถอยหลังถึงวันงาน"><div><strong id="days">000</strong><small>วัน</small></div><div><strong id="hours">00</strong><small>ชั่วโมง</small></div><div><strong id="minutes">00</strong><small>นาที</small></div><div><strong id="seconds">00</strong><small>วินาที</small></div></div>
-      <p class="countdown-note" id="countdownNote">นับถอยหลังสู่วันสำคัญของเรา · เวลาประเทศไทย</p>
+      <p class="countdown-note" id="countdownNote">นับถอยหลังสู่วันสำคัญของเรา</p>
     </section>
     <section class="section story" id="story"><img id="storyPhoto" class="story-image" src="assets/earn-arm-save-the-date.jpg" loading="lazy" alt="ภาพคู่บ่าวสาวครูเอิญและครูอาร์ม"><div class="story-copy"><p class="eyebrow">A little of our story</p><h2>All the little things,<br>led me to <em>you.</em></h2><p data-text="story">ในวันเริ่มต้นบทใหม่ของชีวิต
 เราขอเชิญทุกท่านมาร่วมแบ่งปันรอยยิ้ม
@@ -369,7 +408,7 @@
   </div>
   <section class="section schedule-section" id="schedule"><div class="page-wrap"><div class="section-heading"><p class="eyebrow">The wedding day</p><h2>Every lovely <em>moment.</em></h2><p class="sub" id="scheduleDate">วันเสาร์ที่ 23 มกราคม พ.ศ. 2570 · เริ่มพิธีเวลา 07.00 น.</p></div><div class="schedule" id="scheduleItems"></div><div class="dress-code"><div><h3>Dress in <em>love.</em></h3><p id="dressText">ขาว · เหลืองอ่อน · ชมพู · น้ำตาลอ่อน · น้ำตาล</p></div><div class="swatches" aria-label="โทนสีชุดร่วมงาน"></div></div></div></section>
   <div class="page-wrap">
-    <section class="wishes-banner" id="wishes"><div class="wishes-envelope" aria-hidden="true">♡</div><p class="eyebrow">Your wishes mean the world to us</p><h2>Send a little <em>love.</em></h2><p>ฝากคำอวยพรและร่วมเก็บความทรงจำในวันสำคัญของเรา<br>พร้อมร่วมแสดงความยินดีผ่านซองดิจิทัลได้ตามความสะดวก</p><a class="button" href="wishes.html" data-guestbook-link>ร่วมแสดงความยินดีกับคู่บ่าวสาว <span class="arrow">↗</span></a><small>ทุกคำอวยพรของคุณมีความหมายสำหรับเรา</small></section>
+    <section class="wishes-banner" id="wishes"><div class="wishes-envelope" aria-hidden="true">♡</div><p class="eyebrow">Your wishes mean the world to us</p><h2>Send a little <em>love.</em></h2><p class="only-before">ฝากคำอวยพรและร่วมเก็บความทรงจำในวันสำคัญของเรา<br>พร้อมร่วมแสดงความยินดีผ่านซองดิจิทัลได้ตามความสะดวก</p><p class="only-after">มีรูปจากงานของเราไหม? ส่งมาให้เราได้เลย<br>เราจะคัดรูปที่ชอบมาใส่ในอัลบั้มของการ์ดใบนี้</p><a class="button" href="wishes.html" data-guestbook-link><span class="only-before">ร่วมแสดงความยินดีกับคู่บ่าวสาว</span><span class="only-after">ส่งรูปจากงานให้เรา</span> <span class="arrow">↗</span></a><small>ทุกคำอวยพรของคุณมีความหมายสำหรับเรา</small></section>
     <section class="section gallery-section" id="gallery"><div class="section-heading"><p class="eyebrow">Our favorite memories</p><h2>Little moments,<br><em>endless love.</em></h2><p class="sub" id="galleryCount">พื้นที่สำหรับภาพความทรงจำของเรา</p></div><div class="gallery-track" id="galleryTrack" aria-label="แกลเลอรีภาพคู่บ่าวสาว"></div><div class="gallery-controls"><button class="gallery-arrow" id="galleryBack" aria-label="เลื่อนแกลเลอรีไปทางซ้าย">←</button><span>ลากเพื่อเลื่อน · แตะภาพเพื่อขยาย</span><button class="gallery-arrow" id="galleryForward" aria-label="เลื่อนแกลเลอรีไปทางขวา">→</button></div></section>
     <section class="section film" id="film"><div class="section-heading"><p class="eyebrow">Our love in motion</p><h2>A story made of <em>us.</em></h2><p class="sub">เก็บทุกความรู้สึกไว้ในภาพเคลื่อนไหว</p></div><div class="film-stage" id="filmStage"><img class="poster" id="filmPoster" src="assets/earn-arm-save-the-date.jpg" loading="lazy" alt="ภาพปกวิดีโอเรื่องราวของเรา"><div class="film-overlay" id="filmOverlay"><span>The beginning of forever</span><button class="play-button" id="playFilm" aria-label="ดูวิดีโอเรื่องราวของเรา">▶</button><small id="filmHint">พื้นที่สำหรับวิดีโอของคุณ</small></div></div><div class="media-caption"><span id="filmCaption">OUR WEDDING FILM</span><span id="mediaSample">เพิ่มวิดีโอความทรงจำได้ใน “ปรับแต่งการ์ด”</span></div></section>
     <section class="section booth" id="booth"><div class="section-heading"><p class="eyebrow">Strike a little pose</p><h2>Capture the <em>moment.</em></h2><p class="sub">ถ่ายรูปในกรอบการ์ดของเรา แล้วเก็บไว้หรือแชร์ลง Story ได้เลย</p></div>
@@ -419,6 +458,8 @@
     function youtubeId(value){try{const u=new URL(value);let id='';if(u.hostname==='youtu.be')id=u.pathname.slice(1);else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname)){id=u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)?.[1]||''}return /^[\w-]{11}$/.test(id)?id:''}catch{return ''}}
     function render(){
       $$('[data-text]').forEach(e=>e.textContent=cfg[e.dataset.text]||'');
+      // A nickname in brackets stays on one line, so a narrow phone never splits "(ครูเอิญ)" in two.
+      $$('[data-text="brideFull"],[data-text="groomFull"]').forEach(e=>e.replaceChildren(...(cfg[e.dataset.text]||'').split(/(\([^)]*\))/).filter(Boolean).map(part=>{if(!part.startsWith('('))return part;const nick=document.createElement('span');nick.className='nickname';nick.textContent=part;return nick})));
       $$('[data-initial]').forEach(e=>e.textContent=(cfg[e.dataset.initial==='bride'?'brideEn':'groomEn']||'♡').slice(0,1).toUpperCase());
       document.title=`${cfg.brideEn} & ${cfg.groomEn} — Our Wedding`;
       $('#heroPhoto').src=cfg.heroImage;$$('.cover-scene img').forEach(img=>{if(img.getAttribute('src')!==cfg.heroImage)img.src=cfg.heroImage});$('#storyPhoto').src=cfg.storyImage;$('#filmPoster').src=cfg.storyImage;
@@ -443,6 +484,8 @@
       const rsvp=safeUrl(cfg.rsvpUrl);$('#rsvpLink').hidden=!rsvp;$('#rsvpLink').href=rsvp;
       const key=cfg.video+'|'+cfg.youtube;if(videoKey!==key){videoKey=key;$('#filmStage').querySelectorAll('video,iframe').forEach(e=>e.remove());$('#filmOverlay').hidden=false;$('#filmPoster').hidden=false;}
       $('#filmHint').textContent=cfg.video||cfg.youtube?'แตะเพื่อชมเรื่องราวของเรา':'วิดีโอความทรงจำของเรา เร็ว ๆ นี้';
+      // Guests only see the film section once there is a film; the owner's preview keeps it so they know where it goes.
+      $('#film').classList.toggle('is-empty',!(cfg.video||cfg.youtube)&&!new URLSearchParams(location.search).has('preview'));
       $('#mediaSample').textContent=cfg.video||cfg.youtube?'A LITTLE FILM, A LIFETIME OF MEMORIES':'วิดีโอจะอัปเดตเร็ว ๆ นี้';
       const musicKey=[cfg.musicSource,cfg.music,cfg.musicYoutube,cfg.musicStart,cfg.musicEnd,cfg.fileStart,cfg.fileEnd,cfg.fileLoop].join('|');
       if(audioKey!==musicKey){stopMusic();ytMusic?.destroy();ytMusic=null;ytMusicReady=false;ytMusicLoading=null;$('#musicYTContainer').replaceChildren();audio.src=cfg.music;audio.loop=cfg.fileLoop!==false&&!cfg.fileEnd&&!cfg.fileStart;audioKey=musicKey;setPlaying(false)}
@@ -471,13 +514,17 @@
     }
     // On the wedding day (Thai time) the card says so and the schedule marks the ceremony happening now.
     function updateDayMode(){
-      const now=clock(),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(now)===cfg.date;
-      document.documentElement.classList.toggle('wedding-day',today);$('#todayRibbon').hidden=!today;
+      const now=clock(),day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(now),today=day===cfg.date,after=day>cfg.date;
+      document.documentElement.classList.toggle('wedding-day',today);document.documentElement.classList.toggle('after-wedding',after);$('#todayRibbon').hidden=!today&&!after;
       const time=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now).replace(':',''));
       let current=-1;if(today)cfg.events.forEach((event,i)=>{if(Number(String(event.time).replace(':',''))<=time)current=i});
       $$('#scheduleItems .event').forEach((item,i)=>{item.classList.toggle('is-now',i===current);item.classList.toggle('is-done',current>=0&&i<current)});
+      // On the day the ribbon says which ceremony is on now and what comes next, so a late guest knows at a glance.
+      const events=cfg.events||[],next=events[current+1];
+      const line=!today?'':current<0?(next?'เริ่ม '+next.time+' น. · '+next.title:''):'ตอนนี้ · '+events[current].title+(next?' — ถัดไป '+next.time+' น. '+next.title:'');
+      if($('#ribbonNow').textContent!==line)$('#ribbonNow').textContent=line;
     }
-    function tick(){let diff=Math.max(0,eventDate().getTime()-clock().getTime());const days=Math.floor(diff/86400000);diff%=86400000;const hours=Math.floor(diff/3600000);diff%=3600000;const minutes=Math.floor(diff/60000),seconds=Math.floor(diff%60000/1000);for(const [id,v]of Object.entries({days,hours,minutes,seconds}))setFlip($('#'+id),String(v).padStart(2,'0'));updateDayMode();$('#countdownNote').textContent=eventDate().getTime()<=clock().getTime()?'ขอบคุณที่เป็นส่วนหนึ่งของวันสำคัญของเรา':'นับถอยหลังสู่วันสำคัญของเรา · เวลาประเทศไทย'}
+    function tick(){const since=clock().getTime()-eventDate().getTime();let diff=Math.abs(since);const days=Math.floor(diff/86400000);diff%=86400000;const hours=Math.floor(diff/3600000);diff%=3600000;const minutes=Math.floor(diff/60000),seconds=Math.floor(diff%60000/1000);for(const [id,v]of Object.entries({days,hours,minutes,seconds}))setFlip($('#'+id),String(v).padStart(2,'0'));updateDayMode();$('#countdownNote').textContent=since>=0?'เราแต่งงานกันมาแล้ว ♡ ขอบคุณที่มาร่วมยินดี':'นับถอยหลังสู่วันสำคัญของเรา'}
     function setPlaying(playing){$('#musicToggle').classList.toggle('playing',playing);$('#musicToggle').setAttribute('aria-pressed',String(playing));$('#musicToggle').setAttribute('aria-label',playing?'กำลังเล่นเพลง':'เปิดเพลง');$('#musicLabel').textContent=playing?'กำลังเล่นเพลง ♫':cfg.musicSource==='youtube'?(musicIsBlocked()?'เพลงของเรา · YouTube ↗':'เปิดเพลง · YouTube'):'เปิดเพลงบรรเลง'}
     async function playMusic(silent=false){if(cfg.musicSource==='youtube'){await playYouTubeMusic();return}try{const start=Number(cfg.fileStart)||0;const seek=()=>{if(audio.currentTime<start||cfg.fileEnd&&audio.currentTime>=cfg.fileEnd)audio.currentTime=start};if(audio.readyState>=1)seek();else audio.addEventListener('loadedmetadata',seek,{once:true});await audio.play();setPlaying(true)}catch{setPlaying(false);if(!silent)notify('ยังเล่นเพลงไม่ได้ กรุณาแตะเปิดเพลงอีกครั้ง หรือเลือกไฟล์เพลงใหม่')}}
     function musicIsPlaying(){return cfg.musicSource==='youtube'?ytMusicWanted:!audio.paused}
@@ -575,7 +622,13 @@
 
       // A link like index.html?to=คุณสมชาย greets that guest by name on the cover.
       const guest=new URLSearchParams(location.search).get('to')?.trim().slice(0,60);
-      if(guest)$('#coverGuest').textContent='เรียน '+guest;
+      if(guest){
+        // The name is written in gold ink: the text is revealed left to right while a glowing nib runs along its edge.
+        const dear=document.createElement('span');dear.className='guest-dear';dear.innerHTML='<span class="only-before">เรียน</span><span class="only-after">ขอบคุณ</span>';
+        const ink=document.createElement('span'),text=document.createElement('span'),pen=document.createElement('span');
+        ink.className='guest-ink';text.className='guest-ink-text';text.textContent=guest;pen.className='guest-ink-pen';pen.setAttribute('aria-hidden','true');ink.append(text,pen);
+        $('#coverGuest').classList.add('has-guest');$('#coverGuest').replaceChildren(dear,ink);
+      }
 
       const behind=()=>[...document.body.children].filter(e=>e!==cover&&!['SCRIPT','CANVAS','DIALOG'].includes(e.tagName));
       function finishCover(){root.classList.remove('cover-on');cover.classList.remove('is-opening');behind().forEach(e=>e.inert=false);const h1=$('#home h1');h1.tabIndex=-1;h1.focus({preventScroll:true})}
