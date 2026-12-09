@@ -353,3 +353,39 @@
   }
   init();
 })();
+
+// RSVP totals: asks the guestbook Apps Script for counts through a hidden iframe; Google replies with postMessage.
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const config = window.EARN_ARM_GUESTBOOK || {};
+  if (!$('#rsvpRefresh')) return;
+  const endpointOk = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(config.endpoint || '');
+  const fromGoogle = origin => { try { const u = new URL(origin); return u.protocol === 'https:' && (u.hostname === 'script.google.com' || u.hostname === 'script.googleusercontent.com' || u.hostname.endsWith('-script.googleusercontent.com')); } catch { return false; } };
+  const frame = document.createElement('iframe'); frame.hidden = true; frame.title = 'ยอดตอบรับร่วมงาน'; document.body.append(frame);
+  let pending = null;
+  const note = text => { $('#rsvpNote').textContent = text; };
+  function load() {
+    if (!endpointOk) { note('ยังไม่ได้ตั้งค่าระบบรับคำตอบ'); return; }
+    if (pending) clearTimeout(pending.timer);
+    const requestId = crypto.randomUUID();
+    const url = new URL(config.endpoint);
+    url.searchParams.set('action', 'rsvp-summary'); url.searchParams.set('origin', location.origin); url.searchParams.set('requestId', requestId);
+    if (new URLSearchParams(location.search).get('test') === '1') url.searchParams.set('test', '1');
+    pending = { requestId, timer: setTimeout(() => { pending = null; $('#rsvpRefresh').disabled = false; note('ยังอ่านยอดไม่ได้ กรุณากดรีเฟรชอีกครั้ง'); }, 30000) };
+    $('#rsvpRefresh').disabled = true; note('กำลังโหลดยอดตอบรับ…'); frame.src = url.href;
+  }
+  window.addEventListener('message', event => {
+    if (!fromGoogle(event.origin)) return;
+    const result = event.data;
+    if (!result || result.channel !== 'earn-arm-rsvp-summary' || !pending || result.requestId !== pending.requestId) return;
+    clearTimeout(pending.timer); pending = null; $('#rsvpRefresh').disabled = false;
+    if (!result.ok || !result.summary) { note(result.error || 'ยังอ่านยอดไม่ได้ กรุณากดรีเฟรชอีกครั้ง'); return; }
+    const sum = result.summary;
+    $('#rsvpGuests').textContent = sum.guests; $('#rsvpComing').textContent = sum.coming; $('#rsvpDecline').textContent = sum.notComing;
+    note(sum.answers
+      ? 'ตอบแล้ว ' + sum.answers + ' รายชื่อ · นับคำตอบล่าสุดของแต่ละชื่อ · ล่าสุด ' + sum.updated + ' · รายชื่อและข้อความดูได้ใน Google Sheet แท็บ "ตอบรับร่วมงาน"'
+      : 'ยังไม่มีแขกตอบรับ');
+  });
+  $('#rsvpRefresh').addEventListener('click', load);
+  load();
+})();
