@@ -39,3 +39,10 @@ LIFF ID ไม่ใช่รหัสลับ ส่งในแชทได�
 ส่งจากมือถือที่มีแอป LINE จะง่ายที่สุด ถ้าเปิดบนคอมพิวเตอร์ LINE จะให้เข้าสู่ระบบในเบราว์เซอร์ก่อน
 
 รูปที่ส่งคือ `dist/assets/earn-arm-line-card.jpg` สร้างจาก `share/make-cover-gif.swift` (ไฟล์ปลายทาง .jpg จะได้ภาพนิ่ง)
+
+## ค่าที่สร้างแล้ว (9 ธันวาคม 2569)
+
+- Provider: Earn & Arm
+- Channel: Earn & Arm Wedding (LINE Login, Channel ID 2013079509, สถานะ Developing)
+- LIFF app: ส่งการ์ดเชิญ · LIFF ID `2013079509-PW1IEwXT` · https://liff.line.me/2013079509-PW1IEwXT
+- shareTargetPicker: เปิดแล้ว
