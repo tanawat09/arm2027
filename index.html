@@ -337,6 +337,49 @@
 
     @media(prefers-reduced-motion:reduce){.guest-ink-text{clip-path:none;animation:none}.guest-ink-pen{display:none}.hero-photo-frame .hero-photo{animation:none!important}}
   </style>
+  <style id="rsvp-style">
+    /* RSVP: one soft card; the two answers are big tap targets; gone on the wedding day and after. */
+    .rsvp{padding-bottom:30px}
+    .rsvp-card,.rsvp-done{max-width:520px;margin:0 auto;padding:28px 24px;border:1px solid #ecd6c2;border-radius:26px;background:linear-gradient(180deg,#fffdf9,#fbf1e6);box-shadow:0 22px 50px #8a52301a;text-align:left}
+    .rsvp-field{display:block;margin-bottom:18px}
+    .rsvp-field>span,.rsvp-guests>span{display:block;font:500 14px var(--sans);color:var(--ink);margin-bottom:8px}
+    .rsvp-field small{color:var(--muted);font-weight:400}
+    .rsvp-field input,.rsvp-field textarea{display:block;width:100%;box-sizing:border-box;padding:12px 16px;border:1px solid #e3c7af;border-radius:14px;background:#fff;font:16px var(--sans);color:var(--ink);resize:vertical}
+    .rsvp-field input:focus,.rsvp-field textarea:focus{outline:2px solid #e8b06a;outline-offset:1px;border-color:#e8b06a}
+    .rsvp-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+    .rsvp-choice label{position:relative}
+    .rsvp-choice input{position:absolute;opacity:0;pointer-events:none}
+    .rsvp-choice span{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;box-sizing:border-box;padding:14px 8px;border:1px solid #e3c7af;border-radius:18px;background:#fff;font:500 14px var(--sans);color:var(--ink);cursor:pointer;text-align:center;transition:background .2s,color .2s,box-shadow .2s,transform .2s}
+    .rsvp-choice b{font:400 24px/1 var(--serif);color:#b78c64}
+    .rsvp-choice input:checked+span{background:#8f5b40;border-color:#8f5b40;color:#fff;box-shadow:0 10px 22px #8f5b4038;transform:translateY(-2px)}
+    .rsvp-choice input:checked+span b{color:#f6d6a8}
+    .rsvp-choice input:focus-visible+span{outline:2px solid #e8b06a;outline-offset:2px}
+    .rsvp-guests{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .rsvp-guests>span{margin:0}
+    .stepper{display:flex;align-items:center;gap:14px}
+    .stepper button{width:40px;height:40px;border-radius:50%;border:1px solid #e3c7af;background:#fff;font:20px/1 var(--sans);color:#8f5b40;cursor:pointer}
+    .stepper button:disabled{opacity:.35;cursor:default}
+    .stepper output{min-width:28px;text-align:center;font:600 24px var(--serif);color:var(--ink)}
+    .rsvp-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+    .rsvp-error{color:#b4472f;font-size:13px;margin:0 0 12px;text-align:center}
+    .rsvp-error:empty{display:none}
+    .rsvp-send{display:flex;width:100%;justify-content:center;box-sizing:border-box}
+    .rsvp-send:disabled{opacity:.6}
+    .rsvp-done{text-align:center}
+    .rsvp-done-mark{font:44px/1 var(--serif);color:#b78c64;margin-bottom:6px}
+    .rsvp-done h3{font:700 24px var(--thai-script);color:#704331}
+    .rsvp-done p{color:var(--muted);font-size:14px;margin:6px 0 16px}
+    html.wedding-day #rsvp,html.after-wedding #rsvp{display:none}
+  </style>
+  <style id="wishes-sheet-style">
+    /* Wishes page as a sheet over the card: slides up, fills the screen, the card stays underneath. */
+    .wishes-sheet{position:fixed;inset:0;z-index:95;background:#fffaf4;transform:translateY(100%);transition:transform .38s cubic-bezier(.22,.8,.24,1)}
+    .wishes-sheet.is-open{transform:none}
+    .wishes-sheet iframe{display:block;width:100%;height:100%;border:0}
+    html.wishes-open{overflow:hidden}
+    html.wishes-open .heart-dock{display:none}
+    @media(prefers-reduced-motion:reduce){.wishes-sheet{transition:none}}
+  </style>
   <style id="readability">
     /* Older guests read this card on phones: nothing a guest needs to read is under 11px. */
     .footer{font-size:11px}
@@ -408,6 +451,19 @@
   </div>
   <section class="section schedule-section" id="schedule"><div class="page-wrap"><div class="section-heading"><p class="eyebrow">The wedding day</p><h2>Every lovely <em>moment.</em></h2><p class="sub" id="scheduleDate">วันเสาร์ที่ 23 มกราคม พ.ศ. 2570 · เริ่มพิธีเวลา 07.00 น.</p></div><div class="schedule" id="scheduleItems"></div><div class="dress-code"><div><h3>Dress in <em>love.</em></h3><p id="dressText">ขาว · เหลืองอ่อน · ชมพู · น้ำตาลอ่อน · น้ำตาล</p></div><div class="swatches" aria-label="โทนสีชุดร่วมงาน"></div></div></div></section>
   <div class="page-wrap">
+    <section class="section rsvp" id="rsvp" aria-labelledby="rsvpTitle"><div class="section-heading"><p class="eyebrow">Will you join us?</p><h2 id="rsvpTitle">Save us <em>a seat.</em></h2><p class="sub">ช่วยบอกเราล่วงหน้า เพื่อเตรียมที่นั่งและอาหารให้พอดีสำหรับทุกคน</p></div>
+      <form class="rsvp-card" id="rsvpForm" novalidate>
+        <label class="rsvp-field"><span>ชื่อของคุณ</span><input id="rsvpName" maxlength="100" autocomplete="name" placeholder="ชื่อ-นามสกุล หรือชื่อเล่น"></label>
+        <div class="rsvp-choice" role="radiogroup" aria-label="มาร่วมงานไหม"><label><input type="radio" name="attending" value="yes"><span><b aria-hidden="true">♡</b>ไปร่วมงานแน่นอน</span></label><label><input type="radio" name="attending" value="no"><span><b aria-hidden="true">✉</b>เสียดาย ไม่สะดวก</span></label></div>
+        <div class="rsvp-guests" id="rsvpGuests" hidden><span>มากี่คน (รวมตัวคุณ)</span><div class="stepper"><button type="button" id="guestsMinus" aria-label="ลดจำนวนคน">−</button><output id="guestsCount" aria-live="polite">1</output><button type="button" id="guestsPlus" aria-label="เพิ่มจำนวนคน">+</button></div></div>
+        <label class="rsvp-field"><span>ฝากถึงบ่าวสาว <small>(ไม่บังคับ)</small></span><textarea id="rsvpNote" maxlength="300" rows="2" placeholder="เช่น แพ้อาหาร หรือข้อความสั้น ๆ"></textarea></label>
+        <input id="rsvpWebsite" class="rsvp-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="rsvp-error" id="rsvpError" role="alert"></p>
+        <button class="button rsvp-send" id="rsvpSend" type="submit">ส่งคำตอบ <span class="arrow">↗</span></button>
+      </form>
+      <div class="rsvp-done" id="rsvpDone" role="status" hidden><div class="rsvp-done-mark" aria-hidden="true">♡</div><h3 id="rsvpDoneTitle"></h3><p id="rsvpDoneText"></p><button type="button" class="small-button" id="rsvpEdit">แก้ไขคำตอบ</button></div>
+      <iframe name="earnArmRsvpFrame" title="ส่งคำตอบรับร่วมงาน" hidden></iframe>
+    </section>
     <section class="wishes-banner" id="wishes"><div class="wishes-envelope" aria-hidden="true">♡</div><p class="eyebrow">Your wishes mean the world to us</p><h2>Send a little <em>love.</em></h2><p class="only-before">ฝากคำอวยพรและร่วมเก็บความทรงจำในวันสำคัญของเรา<br>พร้อมร่วมแสดงความยินดีผ่านซองดิจิทัลได้ตามความสะดวก</p><p class="only-after">มีรูปจากงานของเราไหม? ส่งมาให้เราได้เลย<br>เราจะคัดรูปที่ชอบมาใส่ในอัลบั้มของการ์ดใบนี้</p><a class="button" href="wishes.html" data-guestbook-link><span class="only-before">ร่วมแสดงความยินดีกับคู่บ่าวสาว</span><span class="only-after">ส่งรูปจากงานให้เรา</span> <span class="arrow">↗</span></a><small>ทุกคำอวยพรของคุณมีความหมายสำหรับเรา</small></section>
     <section class="section gallery-section" id="gallery"><div class="section-heading"><p class="eyebrow">Our favorite memories</p><h2>Little moments,<br><em>endless love.</em></h2><p class="sub" id="galleryCount">พื้นที่สำหรับภาพความทรงจำของเรา</p></div><div class="gallery-track" id="galleryTrack" aria-label="แกลเลอรีภาพคู่บ่าวสาว"></div><div class="gallery-controls"><button class="gallery-arrow" id="galleryBack" aria-label="เลื่อนแกลเลอรีไปทางซ้าย">←</button><span>ลากเพื่อเลื่อน · แตะภาพเพื่อขยาย</span><button class="gallery-arrow" id="galleryForward" aria-label="เลื่อนแกลเลอรีไปทางขวา">→</button></div></section>
     <section class="section film" id="film"><div class="section-heading"><p class="eyebrow">Our love in motion</p><h2>A story made of <em>us.</em></h2><p class="sub">เก็บทุกความรู้สึกไว้ในภาพเคลื่อนไหว</p></div><div class="film-stage" id="filmStage"><img class="poster" id="filmPoster" src="assets/earn-arm-save-the-date.jpg" loading="lazy" alt="ภาพปกวิดีโอเรื่องราวของเรา"><div class="film-overlay" id="filmOverlay"><span>The beginning of forever</span><button class="play-button" id="playFilm" aria-label="ดูวิดีโอเรื่องราวของเรา">▶</button><small id="filmHint">พื้นที่สำหรับวิดีโอของคุณ</small></div></div><div class="media-caption"><span id="filmCaption">OUR WEDDING FILM</span><span id="mediaSample">เพิ่มวิดีโอความทรงจำได้ใน “ปรับแต่งการ์ด”</span></div></section>
@@ -743,6 +799,98 @@
       $('#boothSave').addEventListener('click',async()=>{if(!result)return;const url=URL.createObjectURL(await asBlob()),a=document.createElement('a');a.href=url;a.download=fileName;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);notify('บันทึกรูปแล้ว ♡')});
       $('#boothShare').addEventListener('click',async()=>{if(!result)return;const file=new File([await asBlob()],fileName,{type:'image/jpeg'});
         if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],text:'ร่วมยินดีกับ '+cfg.brideEn+' & '+cfg.groomEn+' ♡'})}catch{}}else notify('เครื่องนี้แชร์รูปตรงๆ ไม่ได้ กด “บันทึกรูป” แล้วแชร์จากคลังรูปแทน')});
+    })();
+  </script>
+  <script>
+    // The wishes page opens over the card instead of replacing it, so the music keeps playing while a guest writes a wish.
+    // Google's guestbook replies go to the top window (the card); the card hands them on to the wishes frame.
+    (()=>{
+      const sheet=document.createElement('div');sheet.className='wishes-sheet';sheet.hidden=true;
+      sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-label','ร่วมแสดงความยินดีกับคู่บ่าวสาว');
+      const frame=document.createElement('iframe');frame.title='ร่วมแสดงความยินดีกับคู่บ่าวสาว';frame.allow='clipboard-write; web-share';sheet.append(frame);document.body.append(sheet);
+      let returnFocus=null,closeTimer=0;
+      function open(href){
+        returnFocus=document.activeElement;clearTimeout(closeTimer);
+        const url=new URL(href,location.href);if(new URLSearchParams(location.search).get('test')==='1')url.searchParams.set('test','1');
+        if(frame.dataset.src!==url.href){frame.src=url.href;frame.dataset.src=url.href}
+        sheet.hidden=false;void sheet.offsetWidth;sheet.classList.add('is-open');document.documentElement.classList.add('wishes-open');
+        history.pushState({wishesSheet:true},'');frame.focus();
+        if(!preview&&!musicIsPlaying()&&!musicIsBlocked())playMusic(true);
+      }
+      function close(fromHistory){
+        if(sheet.hidden||!sheet.classList.contains('is-open'))return;
+        sheet.classList.remove('is-open');document.documentElement.classList.remove('wishes-open');
+        closeTimer=setTimeout(()=>{sheet.hidden=true},400);
+        if(!fromHistory&&history.state?.wishesSheet)history.back();
+        returnFocus?.focus?.({preventScroll:true});
+      }
+      document.addEventListener('click',e=>{
+        const link=e.target.closest('a[data-guestbook-link]');
+        if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();open(link.href);
+      });
+      addEventListener('popstate',()=>close(true));
+      addEventListener('keydown',e=>{if(e.key==='Escape')close(false)});
+      const fromGoogle=origin=>{try{const u=new URL(origin);return u.protocol==='https:'&&(u.hostname==='script.google.com'||u.hostname==='script.googleusercontent.com'||u.hostname.endsWith('-script.googleusercontent.com'))}catch{return false}};
+      addEventListener('message',e=>{
+        if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.type==='earn-arm-close-wishes'){close(false);return}
+        if(fromGoogle(e.origin)&&e.data?.channel==='earn-arm-guestbook'&&frame.contentWindow)frame.contentWindow.postMessage({relay:'earn-arm-google',data:e.data},location.origin);
+      });
+    })();
+  </script>
+  <script src="guestbook-config.js"></script>
+  <script>
+    // RSVP: the answer goes to the couple's Google Sheet through the guestbook's Apps Script.
+    // Same delivery as the wishes page: a hidden form posts into an iframe, and Google replies with postMessage carrying our request ID.
+    (()=>{
+      const form=$('#rsvpForm');if(!form)return;
+      const config=window.EARN_ARM_GUESTBOOK||{},endpointOk=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(config.endpoint||'');
+      const KEY='earn-arm-rsvp',MAX=10;let guests=1,pending=null,attempt=null;
+      const choice=()=>form.querySelector('input[name=attending]:checked')?.value;
+      const error=text=>{$('#rsvpError').textContent=text};
+      function setGuests(n){guests=Math.min(MAX,Math.max(1,n));$('#guestsCount').textContent=guests;$('#guestsMinus').disabled=guests<=1;$('#guestsPlus').disabled=guests>=MAX}
+      function busy(on){$('#rsvpSend').disabled=on;$('#rsvpSend').firstChild.textContent=on?'กำลังส่ง… ':'ส่งคำตอบ '}
+      function fill(answer){$('#rsvpName').value=answer.name||'';const pick=form.querySelector('input[name=attending][value='+(answer.attending?'yes':'no')+']');if(pick)pick.checked=true;$('#rsvpGuests').hidden=!answer.attending;setGuests(answer.guests||1);$('#rsvpNote').value=answer.note||''}
+      function showDone(answer,celebrate){
+        $('#rsvpDoneTitle').textContent=answer.attending?'ขอบคุณที่ตอบรับ ♡':'ขอบคุณที่บอกเรานะ';
+        $('#rsvpDoneText').textContent=answer.attending?'แล้วพบกันในวันงาน · มาด้วยกัน '+answer.guests+' คน':'เสียดายจัง แต่ยังส่งคำอวยพรให้เราได้เสมอ';
+        form.hidden=true;$('#rsvpDone').hidden=false;
+        if(celebrate&&answer.attending){const box=$('#rsvpDone').getBoundingClientRect();window.petalShower?.(box.left+box.width/2,box.top+40,.7)}
+      }
+      setGuests(1);
+      const guestName=new URLSearchParams(location.search).get('to')?.trim().slice(0,60);
+      let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
+      if(saved&&typeof saved.name==='string'){fill(saved);showDone(saved,false)}else if(guestName)$('#rsvpName').value=guestName;
+      // Changing anything makes it a new answer with a new request ID; resending the same answer reuses its ID so the sheet gets no duplicate.
+      form.addEventListener('change',e=>{if(e.target.name==='attending')$('#rsvpGuests').hidden=choice()!=='yes';attempt=null});
+      form.addEventListener('input',()=>{attempt=null});
+      $('#guestsMinus').addEventListener('click',()=>{setGuests(guests-1);attempt=null});
+      $('#guestsPlus').addEventListener('click',()=>{setGuests(guests+1);attempt=null});
+      $('#rsvpEdit').addEventListener('click',()=>{$('#rsvpDone').hidden=true;form.hidden=false;$('#rsvpName').focus()});
+      const trusted=origin=>{try{const u=new URL(origin);return u.protocol==='https:'&&(u.hostname==='script.google.com'||u.hostname==='script.googleusercontent.com'||u.hostname.endsWith('-script.googleusercontent.com'))}catch{return false}};
+      addEventListener('message',e=>{
+        if(!trusted(e.origin))return;const result=e.data;
+        if(!result||!['earn-arm-rsvp','earn-arm-guestbook'].includes(result.channel)||typeof result.ok!=='boolean'||!pending||result.requestId!==pending.requestId)return;
+        // An Apps Script that predates RSVP answers on the guestbook channel; treat that as not saved.
+        if(result.channel==='earn-arm-guestbook'){clearTimeout(pending.timer);pending=null;busy(false);error('ระบบตอบรับยังไม่พร้อม กรุณาลองใหม่ภายหลัง');return}
+        clearTimeout(pending.timer);const answer=pending.answer;pending=null;busy(false);
+        if(!result.ok){error(result.error||'ยังส่งไม่สำเร็จ กรุณาลองอีกครั้ง');return}
+        attempt=null;try{localStorage.setItem(KEY,JSON.stringify(answer))}catch{}showDone(answer,true);
+      });
+      form.addEventListener('submit',e=>{
+        e.preventDefault();if(pending)return;
+        const name=$('#rsvpName').value.trim(),c=choice();
+        if(!name){error('กรุณากรอกชื่อของคุณ');$('#rsvpName').focus();return}
+        if(!c){error('กรุณาเลือกว่าจะมาร่วมงานไหม');return}
+        if(!endpointOk){error('ระบบตอบรับยังไม่เปิด กรุณาลองใหม่ภายหลัง');return}
+        error('');attempt=attempt||crypto.randomUUID();
+        const answer={name:name.slice(0,100),attending:c==='yes',guests:c==='yes'?guests:0,note:$('#rsvpNote').value.trim().slice(0,300)};
+        const data={kind:'rsvp',requestId:attempt,origin:location.origin,...answer,website:$('#rsvpWebsite').value,isTest:new URLSearchParams(location.search).get('test')==='1'};
+        const delivery=document.createElement('form');delivery.method='post';delivery.action=config.endpoint;delivery.target='earnArmRsvpFrame';delivery.hidden=true;
+        const payload=document.createElement('input');payload.name='payload';payload.value=JSON.stringify(data);delivery.append(payload);document.body.append(delivery);
+        busy(true);pending={requestId:attempt,answer,timer:setTimeout(()=>{pending=null;busy(false);error('ยังไม่ได้รับการยืนยัน กรุณากดส่งอีกครั้ง ระบบจะไม่บันทึกซ้ำ')},30000)};
+        delivery.submit();delivery.remove();
+      });
     })();
   </script>
 </body>

@@ -38,8 +38,10 @@
     status('กำลังเชื่อมต่อสมุดคำอวยพร…'); $('#submitFrame').src = url.href;
   }
   window.addEventListener('message', event => {
-    if (!trustedMessage(event.origin)) return;
-    const result = event.data;
+    // Opened over the card, Google's reply lands on the card, which passes it on here wrapped as a relay.
+    const relayed = window.parent !== window && event.source === window.parent && event.origin === location.origin && event.data && event.data.relay === 'earn-arm-google';
+    if (!relayed && !trustedMessage(event.origin)) return;
+    const result = relayed ? event.data.data : event.data;
     if (!result || result.channel !== 'earn-arm-guestbook' || typeof result.ok !== 'boolean') return;
     if (state.health && result.requestId === state.health.requestId) {
       clearTimeout(state.health.timer); state.health = null;
@@ -190,4 +192,16 @@
     } catch { toast('สร้างโปสการ์ดไม่สำเร็จ กรุณาลองอีกครั้ง'); } finally { button.disabled = false; button.textContent = 'ดาวน์โหลดโปสการ์ด ↓'; }
   });
   connect();
+})();
+
+// Opened over the card: "back to the card" closes the sheet instead of loading the card again (which would stop its music).
+(() => {
+  if (window.parent === window) return;
+  try { if (window.parent.location.origin !== location.origin) return; } catch { return; }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href="./"]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.parent.postMessage({ type: 'earn-arm-close-wishes' }, location.origin);
+  });
 })();
