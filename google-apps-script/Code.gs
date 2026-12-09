@@ -25,6 +25,16 @@ function doGet(event) {
       return reply_({ ok: false, channel: 'earn-arm-guestbook', requestId: params.requestId, error: 'ระบบยังไม่พร้อมรับคำอวยพร กรุณาติดต่อคู่บ่าวสาว' }, params.origin);
     }
   }
+  if (params.action === 'rsvp-summary') {
+    // Totals only (no names or notes), so it is safe for anyone who can open the owner page; the names stay in the private sheet.
+    try {
+      validateOrigin_(params.origin);
+      return reply_({ ok: true, channel: 'earn-arm-rsvp-summary', requestId: params.requestId, summary: rsvpSummary_(params.test === '1') }, params.origin);
+    } catch (error) {
+      console.error('RSVP summary failed: ' + error.message);
+      return reply_({ ok: false, channel: 'earn-arm-rsvp-summary', requestId: params.requestId, error: 'ยังอ่านยอดตอบรับไม่ได้ กรุณาลองใหม่' }, params.origin);
+    }
+  }
   return HtmlService.createHtmlOutput('<!doctype html><html lang="th"><meta charset="utf-8"><title>Earn & Arm Guestbook</title><body style="font:16px sans-serif;padding:40px;color:#65402f;background:#fffaf4"><h1>Earn &amp; Arm</h1><p>ระบบรับคำอวยพรสำหรับการ์ดแต่งงาน</p><p>กรุณาเปิดแบบฟอร์มจากเว็บไซต์การ์ดเชิญ</p></body></html>');
 }
 
@@ -121,6 +131,28 @@ function saveRsvp_(data) {
     console.error('RSVP write failed: ' + error.message);
     return reply_({ ok: false, channel: 'earn-arm-rsvp', requestId: data.requestId, error: message }, data.origin);
   }
+}
+
+// Counts each guest once: a guest who answered again is counted by their newest answer (matched by name).
+function rsvpSummary_(isTest) {
+  const sheet = getRsvpSheet_(SpreadsheetApp.openById(SETTINGS.spreadsheetId), isTest ? RSVP.testSheetName : RSVP.sheetName);
+  const rows = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, RSVP_HEADERS.length).getValues() : [];
+  const latest = {};
+  rows.forEach(function (row) {
+    const key = String(row[2]).trim().replace(/\s+/g, ' ').toLowerCase();
+    if (key) latest[key] = row;
+  });
+  const answers = Object.keys(latest).map(function (key) { return latest[key]; });
+  const coming = answers.filter(function (row) { return row[3] === 'มาร่วมงาน'; });
+  return {
+    answers: answers.length,
+    coming: coming.length,
+    guests: coming.reduce(function (sum, row) { return sum + (Number(row[4]) || 0); }, 0),
+    notComing: answers.length - coming.length,
+    rows: rows.length,
+    // The sheet turns the written time text into a date value, so format it back.
+    updated: !rows.length ? '' : rows[rows.length - 1][1] instanceof Date ? Utilities.formatDate(rows[rows.length - 1][1], 'Asia/Bangkok', 'yyyy-MM-dd HH:mm') : String(rows[rows.length - 1][1])
+  };
 }
 
 function getRsvpSheet_(book, name) {

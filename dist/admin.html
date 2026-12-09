@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Noto+Sans+Thai:wght@400;500;600&family=Charm:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
-  <script src="admin.js" defer></script>
+  <script src="guestbook-config.js" defer></script><script src="admin.js" defer></script>
 </head>
 <body data-view="edit">
   <header class="admin-top">
@@ -51,6 +51,10 @@
         <label class="field"><span>ชื่อแขก (บรรทัดละหนึ่งชื่อ)</span><textarea id="guestNames" placeholder="คุณสมชาย และครอบครัว&#10;ครูสมศรี ใจดี"></textarea></label>
         <div class="guest-links" id="guestLinks"></div>
         <button class="small-button" id="copyAllLinks" type="button" hidden>คัดลอกลิงก์ทั้งหมด</button>
+        <h3 class="editor-section-title">ยอดตอบรับร่วมงาน</h3>
+        <div class="rsvp-stats" aria-live="polite"><div class="rsvp-stat is-main"><strong id="rsvpGuests">–</strong><span>คนที่จะมาร่วมงาน</span></div><div class="rsvp-stat"><strong id="rsvpComing">–</strong><span>คำตอบว่ามา</span></div><div class="rsvp-stat"><strong id="rsvpDecline">–</strong><span>ไม่สะดวก</span></div></div>
+        <p class="admin-hint" id="rsvpNote">กำลังโหลดยอดตอบรับ…</p>
+        <div class="admin-shortcuts"><button class="small-button" id="rsvpRefresh" type="button">รีเฟรชยอด</button></div>
         <h3 class="editor-section-title">คำอวยพรจากแขก</h3>
         <p class="admin-hint">คำอวยพร รูป และสลิปที่แขกส่งมาเก็บใน Google Sheet ของคุณ เปิดได้เฉพาะบัญชี Google ของเจ้าของ</p>
         <div class="admin-shortcuts"><a class="small-button" id="sheetLink" target="_blank" rel="noopener">เปิด Google Sheet ↗</a><a class="small-button" id="scriptLink" target="_blank" rel="noopener">เปิด Apps Script ↗</a></div>
