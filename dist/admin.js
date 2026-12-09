@@ -383,7 +383,7 @@
     const sum = result.summary;
     $('#rsvpGuests').textContent = sum.guests; $('#rsvpComing').textContent = sum.coming; $('#rsvpDecline').textContent = sum.notComing;
     note(sum.answers
-      ? 'ตอบแล้ว ' + sum.answers + ' รายชื่อ · นับคำตอบล่าสุดของแต่ละชื่อ · ล่าสุด ' + sum.updated + ' · รายชื่อและข้อความดูได้ใน Google Sheet แท็บ "ตอบรับร่วมงาน"'
+      ? 'ตอบแล้ว ' + sum.answers + ' รายชื่อ · นับคำตอบล่าสุดของแต่ละชื่อ · ล่าสุด ' + sum.updated + ' · รายชื่อและข้อความดูได้ใน Google Sheet แท็บ "' + (new URLSearchParams(location.search).get('test') === '1' ? 'ทดสอบตอบรับ' : 'ตอบรับร่วมงาน') + '"'
       : 'ยังไม่มีแขกตอบรับ');
   });
   $('#rsvpRefresh').addEventListener('click', load);
