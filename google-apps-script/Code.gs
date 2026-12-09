@@ -33,6 +33,7 @@ function doPost(event) {
   try {
     data = JSON.parse(event.parameter.payload || '{}');
     validateOrigin_(data.origin);
+    if (data.kind === 'rsvp') return saveRsvp_(data);
     validateSubmission_(data);
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(30000)) throw new Error('ระบบกำลังรับคำอวยพรหลายรายการ กรุณาลองอีกครั้ง');
@@ -73,9 +74,73 @@ function setupGuestbook() {
   const book = SpreadsheetApp.openById(SETTINGS.spreadsheetId);
   getSheet_(book, SETTINGS.sheetName);
   getSheet_(book, SETTINGS.testSheetName);
+  getRsvpSheet_(book, RSVP.sheetName);
+  getRsvpSheet_(book, RSVP.testSheetName);
   const folderId = getUploadFolder_();
   console.log('พร้อมรับคำอวยพรสำหรับ Earn & Arm แล้ว ไฟล์แนบเป็นส่วนตัวใน Drive ของเจ้าของ');
   return { spreadsheetId: book.getId(), uploadFolderId: folderId };
+}
+
+// RSVP from the card: one row per answer in its own tab. A guest who answers again adds a new row; the newest row is their answer.
+const RSVP = Object.freeze({ sheetName: 'ตอบรับร่วมงาน', testSheetName: 'ทดสอบตอบรับ', maxGuests: 10 });
+const RSVP_HEADERS = ['รหัสรายการ', 'เวลาส่ง (ไทย)', 'ชื่อแขก', 'มาร่วมงาน', 'จำนวนคน', 'ฝากถึงบ่าวสาว', 'สถานะ'];
+
+function saveRsvp_(data) {
+  try {
+    if (!/^[a-f0-9-]{36}$/i.test(String(data.requestId || '')) || data.website) throw new Error('Invalid request');
+    if (typeof data.name !== 'string' || !data.name.trim() || data.name.length > 100) throw new Error('กรุณากรอกชื่อให้ครบถ้วน');
+    if (typeof data.attending !== 'boolean') throw new Error('กรุณาเลือกว่าจะมาร่วมงานหรือไม่');
+    const guests = data.attending ? Number(data.guests) : 0;
+    if (data.attending && !(Number.isInteger(guests) && guests >= 1 && guests <= RSVP.maxGuests)) throw new Error('จำนวนคนไม่ถูกต้อง');
+    const note = typeof data.note === 'string' ? data.note.trim().slice(0, 300) : '';
+    if (data.isTest !== undefined && typeof data.isTest !== 'boolean') throw new Error('Invalid test flag');
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(30000)) throw new Error('ระบบกำลังรับคำตอบหลายรายการ กรุณาลองอีกครั้ง');
+    try {
+      const sheet = getRsvpSheet_(SpreadsheetApp.openById(SETTINGS.spreadsheetId), data.isTest ? RSVP.testSheetName : RSVP.sheetName);
+      const existing = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).createTextFinder(data.requestId).matchEntireCell(true).findNext() : null;
+      if (!existing) {
+        sheet.appendRow([
+          data.requestId,
+          Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss'),
+          sheetText_(data.name.trim()),
+          data.attending ? 'มาร่วมงาน' : 'ไม่สะดวก',
+          guests,
+          sheetText_(note),
+          data.isTest ? 'ทดสอบระบบ' : 'รับคำตอบแล้ว'
+        ]);
+        SpreadsheetApp.flush();
+      }
+      return reply_({ ok: true, channel: 'earn-arm-rsvp', requestId: data.requestId, duplicate: Boolean(existing) }, data.origin);
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (error) {
+    const safeErrors = ['กรุณากรอกชื่อให้ครบถ้วน', 'กรุณาเลือกว่าจะมาร่วมงานหรือไม่', 'จำนวนคนไม่ถูกต้อง', 'ระบบกำลังรับคำตอบหลายรายการ กรุณาลองอีกครั้ง'];
+    const message = safeErrors.indexOf(error.message) >= 0 ? error.message : 'ยังบันทึกคำตอบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+    console.error('RSVP write failed: ' + error.message);
+    return reply_({ ok: false, channel: 'earn-arm-rsvp', requestId: data.requestId, error: message }, data.origin);
+  }
+}
+
+function getRsvpSheet_(book, name) {
+  let sheet = book.getSheetByName(name);
+  if (!sheet) sheet = book.insertSheet(name);
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, RSVP_HEADERS.length).setValues([RSVP_HEADERS]);
+    sheet.getRange(1, 1, 1, RSVP_HEADERS.length).setBackground('#8f5b40').setFontColor('#ffffff').setFontWeight('bold');
+    sheet.setFrozenRows(1);
+    sheet.setColumnWidths(1, RSVP_HEADERS.length, 150);
+    sheet.setColumnWidth(6, 360);
+    sheet.getRange('F:F').setWrap(true);
+    // Running total beside the table: everyone who said yes, counted by heads.
+    sheet.getRange('I1:I2').setValues([['รวมคนที่มาร่วมงาน'], ['=SUMIF(D:D,"มาร่วมงาน",E:E)']]);
+    sheet.getRange('I1').setFontWeight('bold');
+  } else {
+    const actual = sheet.getRange(1, 1, 1, RSVP_HEADERS.length).getValues()[0];
+    if (actual.join('|') !== RSVP_HEADERS.join('|')) throw new Error('Unexpected sheet headers; refusing to overwrite existing data');
+  }
+  return sheet;
 }
 
 function validateOrigin_(origin) {
