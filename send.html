@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/earn-arm-icon-64.png"><link rel="apple-touch-icon" href="assets/earn-arm-icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ส่งการ์ดทาง LINE — Earn &amp; Arm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Charm:wght@700&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.6 'Noto Sans Thai',sans-serif;color:#5b3d2e;background:linear-gradient(#f9efe4,#fffaf4 40%);display:flex;justify-content:center;padding:24px 16px max(24px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:420px}
+h1{margin:0 0 4px;font:700 28px/1.3 Charm,serif;color:#704331;text-align:center}
+.lead{margin:0 0 18px;text-align:center;color:#8f7768;font-size:13px}
+.preview{border-radius:18px;overflow:hidden;background:#fffaf4;box-shadow:0 10px 30px #70433126;border:1px solid #ecd6c2}
+.preview img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
+.preview .body{padding:14px 16px 4px}
+.preview .dear{margin:0;font-weight:600;color:#704331}
+.preview .title{margin:2px 0 0;font-size:14px;color:#704331}
+.preview .meta{margin:2px 0 0;font-size:12px;color:#8f7768}
+.preview .open{display:block;margin:12px 16px 16px;padding:9px;border-radius:10px;background:#8f5b40;color:#fff;text-align:center;font-weight:600;font-size:14px}
+label{display:block;margin:20px 0 6px;font-weight:600;font-size:14px}
+input{width:100%;padding:12px 14px;border:1px solid #e3c9b3;border-radius:12px;background:#fff;font:inherit;color:inherit}
+input:focus{outline:2px solid #c9a27e;outline-offset:1px}
+small.help{display:block;margin-top:6px;color:#8f7768;font-size:12px}
+button.send{width:100%;margin-top:18px;padding:14px;border:0;border-radius:999px;background:#06c755;color:#fff;font:600 16px 'Noto Sans Thai',sans-serif;cursor:pointer}
+button.send:disabled{opacity:.5;cursor:default}
+.status{min-height:24px;margin:12px 0 0;text-align:center;font-size:14px}
+.status.error{color:#b3412f}
+.notice{margin-top:18px;padding:12px 14px;border-radius:12px;background:#fff3e4;border:1px solid #ecd6c2;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>ส่งการ์ดทาง LINE</h1>
+  <p class="lead">แขกจะเห็นรูปการ์ด แตะรูปแล้วเปิดการ์ดเชิญได้ทันที</p>
+  <div class="preview" aria-label="ตัวอย่างข้อความที่แขกจะเห็น">
+    <img src="assets/earn-arm-line-card.jpg" alt="รูปการ์ดเชิญ Earn &amp; Arm" width="682" height="1024">
+    <div class="body"><p class="dear" id="previewDear" hidden></p><p class="title" id="previewTitle"></p><p class="meta" id="previewMeta"></p></div>
+    <span class="open">เปิดการ์ดเชิญ</span>
+  </div>
+  <label for="guestName">ชื่อแขก</label>
+  <input id="guestName" maxlength="60" placeholder="เว้นว่างได้ ถ้าไม่ใส่ชื่อ">
+  <small class="help">ใส่ชื่อแล้วหน้าปกการ์ดจะขึ้นว่า “เรียน …”</small>
+  <button class="send" id="sendButton" type="button" disabled>เลือกเพื่อนหรือกลุ่ม แล้วส่ง</button>
+  <p class="status" id="status" role="status">กำลังเชื่อมต่อ LINE…</p>
+  <div class="notice" id="setupNotice" hidden>ยังไม่ได้ตั้งค่า LIFF ID ในไฟล์ <code>line-config.js</code></div>
+</main>
+<script src="line-config.js"></script>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
+<script>
+(() => {
+  const SITE = 'https://tanawat09.github.io/arm2027/';
+  const PICTURE = SITE + 'assets/earn-arm-line-card.jpg?v=1';
+  const $ = selector => document.querySelector(selector);
+  const config = window.EARN_ARM_LINE || {};
+  let text = { title: 'ขอเชิญร่วมงานมงคลสมรส ครูเอิญ & ครูอาร์ม', meta: 'วันเสาร์ที่ 23 มกราคม 2570 · ณ บ้านยางพัฒนา จังหวัดบุรีรัมย์' };
+
+  const status = (message, isError) => { $('#status').textContent = message; $('#status').classList.toggle('error', Boolean(isError)); };
+  const guestName = () => $('#guestName').value.trim().replace(/\s+/g, ' ').slice(0, 60);
+  const cardUrl = name => { const url = new URL(SITE); if (name) url.searchParams.set('to', name); return url.href; };
+
+  function renderPreview() {
+    const name = guestName();
+    $('#previewDear').hidden = !name; $('#previewDear').textContent = 'เรียน ' + name;
+    $('#previewTitle').textContent = text.title; $('#previewMeta').textContent = text.meta;
+  }
+
+  // The message guests receive: the cover picture (tap opens the card), a short line of text, and an open button.
+  function message(name) {
+    const uri = cardUrl(name);
+    const lines = [];
+    if (name) lines.push({ type: 'text', text: 'เรียน ' + name, weight: 'bold', size: 'md', color: '#704331', wrap: true });
+    lines.push({ type: 'text', text: text.title, size: 'sm', color: '#704331', wrap: true });
+    lines.push({ type: 'text', text: text.meta, size: 'xs', color: '#8F7768', wrap: true });
+    return {
+      type: 'flex',
+      altText: 'การ์ดเชิญงานแต่ง Earn & Arm' + (name ? ' · เรียน ' + name : ''),
+      contents: {
+        type: 'bubble', size: 'mega',
+        hero: { type: 'image', url: PICTURE, size: 'full', aspectRatio: '2:3', aspectMode: 'cover', action: { type: 'uri', label: 'เปิดการ์ดเชิญ', uri } },
+        body: { type: 'box', layout: 'vertical', spacing: 'xs', paddingAll: '16px', backgroundColor: '#FFFAF4', contents: lines },
+        footer: { type: 'box', layout: 'vertical', paddingAll: '12px', backgroundColor: '#FFFAF4', contents: [
+          { type: 'button', style: 'primary', color: '#8F5B40', height: 'sm', action: { type: 'uri', label: 'เปิดการ์ดเชิญ', uri } }
+        ] }
+      }
+    };
+  }
+
+  async function send() {
+    const name = guestName();
+    $('#sendButton').disabled = true; status('กำลังเปิดหน้าเลือกเพื่อน…');
+    try {
+      const result = await liff.shareTargetPicker([message(name)], { isMultiple: true });
+      status(result ? 'ส่งการ์ด' + (name ? 'ถึง ' + name : '') + ' แล้ว ♡' : 'ยกเลิกการส่ง');
+    } catch (error) {
+      console.error(error);
+      status('ส่งไม่สำเร็จ: ' + (error && error.message || 'กรุณาลองใหม่'), true);
+    } finally {
+      $('#sendButton').disabled = false;
+    }
+  }
+
+  // Title and date follow the card's own link-preview text, so they stay right if the owner edits the card.
+  fetch('index.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const title = doc.querySelector('meta[property="og:title"]')?.content, meta = doc.querySelector('meta[property="og:description"]')?.content;
+    if (title) text.title = title; if (meta) text.meta = meta;
+    renderPreview();
+  }).catch(() => {});
+
+  $('#guestName').addEventListener('input', renderPreview);
+  $('#sendButton').addEventListener('click', send);
+  const early = new URLSearchParams(location.search).get('to');
+  if (early) $('#guestName').value = early;
+  renderPreview();
+
+  if (!/^\d{8,12}-[A-Za-z0-9]{6,12}$/.test(config.liffId || '')) { $('#setupNotice').hidden = false; status('ยังส่งไม่ได้', true); return; }
+  if (!window.liff) { status('โหลดระบบของ LINE ไม่ได้ กรุณาลองใหม่', true); return; }
+  liff.init({ liffId: config.liffId }).then(() => {
+    // liff.line.me/<id>?to=name arrives here with ?to= restored after init.
+    const to = new URLSearchParams(location.search).get('to');
+    if (to && !$('#guestName').value) { $('#guestName').value = to; renderPreview(); }
+    if (!liff.isLoggedIn()) { status('กำลังเข้าสู่ระบบ LINE…'); liff.login({ redirectUri: location.href }); return; }
+    if (!liff.isApiAvailable('shareTargetPicker')) { status('LINE เวอร์ชันนี้ส่งการ์ดไม่ได้ กรุณาอัปเดตแอป LINE หรือเปิดหน้านี้ในแอป LINE', true); return; }
+    $('#sendButton').disabled = false; status('พร้อมส่ง');
+  }).catch(error => { console.error(error); status('เชื่อมต่อ LINE ไม่ได้: ' + (error && error.message || ''), true); });
+})();
+</script>
+</body>
+</html>

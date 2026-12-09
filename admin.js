@@ -271,6 +271,9 @@
       const row = document.createElement('div'); row.className = 'guest-link';
       const text = document.createElement('div'); const who = document.createElement('strong'); who.textContent = name; const link = document.createElement('small'); link.textContent = decodeURI(url.href); text.append(who, link);
       const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'small-button'; copy.textContent = 'คัดลอก'; copy.addEventListener('click', () => copyText(url.href, 'คัดลอกลิงก์ของ ' + name + ' แล้ว'));
+      // Send through LINE as a picture card that opens this guest's link (needs the LIFF ID in line-config.js).
+      const liffId = (window.EARN_ARM_LINE || {}).liffId;
+      if (liffId) { const line = document.createElement('a'); line.className = 'small-button line-send'; line.target = '_blank'; line.rel = 'noopener'; line.textContent = 'ส่ง LINE'; line.href = 'https://liff.line.me/' + encodeURIComponent(liffId) + '?to=' + encodeURIComponent(name); row.append(text, line, copy); return row; }
       row.append(text, copy); return row;
     }));
     $('#copyAllLinks').hidden = names.length < 2;
