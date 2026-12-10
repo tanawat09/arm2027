@@ -63,6 +63,16 @@
         <p class="github-state" id="githubState">ยังไม่ได้เชื่อม</p>
         <label class="field"><span>GitHub token (Fine-grained · repo arm2027 · Contents: Read and write)</span><input type="password" id="githubToken" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
         <div class="admin-shortcuts"><button class="small-button" id="githubSave" type="button">เชื่อม GitHub</button><button class="text-button" id="githubForget" type="button" hidden>เลิกเชื่อมเครื่องนี้</button><a class="small-button" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">สร้าง token ↗</a></div>
+        <h3 class="editor-section-title" id="passwordTitle">เปลี่ยนรหัสผ่านหลังบ้าน</h3>
+        <p class="admin-hint">ต้องใส่รหัสผ่านเดิมก่อนจึงจะเปลี่ยนได้ ใช้ได้เมื่อเชื่อม GitHub แล้ว รหัสใหม่มีผลภายในไม่กี่นาที</p>
+        <form id="passwordForm" autocomplete="on" novalidate>
+          <input type="text" name="username" value="earn-arm-admin" autocomplete="username" hidden>
+          <label class="field"><span>รหัสผ่านเดิม</span><input type="password" id="passwordOld" autocomplete="current-password" required></label>
+          <label class="field"><span>รหัสผ่านใหม่ (อย่างน้อย 10 ตัวอักษร)</span><input type="password" id="passwordNew" autocomplete="new-password" minlength="10" required></label>
+          <label class="field"><span>พิมพ์รหัสผ่านใหม่อีกครั้ง</span><input type="password" id="passwordConfirm" autocomplete="new-password" minlength="10" required></label>
+          <p class="login-error" id="passwordError" role="alert" hidden></p>
+          <div class="admin-shortcuts"><button class="small-button" id="passwordSave" type="submit">เปลี่ยนรหัสผ่าน</button></div>
+        </form>
       </div>
       <div class="admin-actions">
         <button class="button publish" id="publishButton" type="button">บันทึกขึ้นเว็บ ↑</button>

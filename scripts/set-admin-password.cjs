@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const target = path.join(__dirname, '..', 'dist', 'admin-auth.js');
 const ITERATIONS = 310000;
-const write = auth => fs.writeFileSync(target, '// Written by scripts/set-admin-password.cjs. Holds only a salted hash, never the password.\nwindow.EARN_ARM_ADMIN_AUTH = ' + JSON.stringify(auth) + ';\n');
+const write = auth => fs.writeFileSync(target, '// Written by the owner page or scripts/set-admin-password.cjs. Holds only a salted hash, never the password.\nwindow.EARN_ARM_ADMIN_AUTH = ' + JSON.stringify(auth) + ';\n');
 
 function ask(question) {
   return new Promise(resolve => {

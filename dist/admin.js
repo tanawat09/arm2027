@@ -265,6 +265,69 @@
     await saveDraft(); await savePublished(); renderStatus();
   }
 
+  // Owner password change. The old password is checked against admin-auth.js as it is on the web now, then a new
+  // salted PBKDF2 hash (same settings as login.js and scripts/set-admin-password.cjs) is committed to both branches.
+  const AUTH_KEY = 'earn-arm-admin', AUTH_FILE = 'admin-auth.js';
+  async function pbkdf2(password, saltB64, iterations) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+    const salt = Uint8Array.from(atob(saltB64), c => c.charCodeAt(0));
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits)));
+  }
+  async function liveAuth(token) {
+    const response = await fetch('https://api.github.com/repos/' + GITHUB.owner + '/' + GITHUB.repo + '/contents/' + AUTH_FILE + '?ref=' + GITHUB.targets[0].branch, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' } });
+    if (!response.ok) throw Object.assign(Error('GitHub ' + response.status), { status: response.status });
+    const match = (await response.text()).match(/EARN_ARM_ADMIN_AUTH\s*=\s*(\{[^;]*\})\s*;/);
+    if (!match) throw Error('admin-auth.js has no password');
+    return JSON.parse(match[1]);
+  }
+  async function commitFile(token, path, content, message) {
+    const blob = (await github('/git/blobs', token, { method: 'POST', body: JSON.stringify({ content, encoding: 'utf-8' }) })).sha;
+    for (const target of GITHUB.targets) {
+      const head = (await github('/git/ref/heads/' + target.branch, token)).object.sha;
+      const baseTree = (await github('/git/commits/' + head, token)).tree.sha;
+      const tree = (await github('/git/trees', token, { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: [{ path: target.prefix + path, mode: '100644', type: 'blob', sha: blob }] }) })).sha;
+      const commit = (await github('/git/commits', token, { method: 'POST', body: JSON.stringify({ message, tree, parents: [head] }) })).sha;
+      await github('/git/refs/heads/' + target.branch, token, { method: 'PATCH', body: JSON.stringify({ sha: commit }) });
+    }
+  }
+  let passwordFailures = 0;
+  async function changePassword() {
+    const error = message => { $('#passwordError').textContent = message; $('#passwordError').hidden = !message; };
+    error('');
+    const oldPassword = $('#passwordOld').value, newPassword = $('#passwordNew').value, confirm = $('#passwordConfirm').value;
+    if (!oldPassword) { error('กรุณาใส่รหัสผ่านเดิม'); $('#passwordOld').focus(); return; }
+    if (newPassword.length < 10) { error('รหัสผ่านใหม่ต้องมีอย่างน้อย 10 ตัวอักษร'); $('#passwordNew').focus(); return; }
+    if (newPassword !== confirm) { error('รหัสผ่านใหม่สองช่องไม่ตรงกัน'); $('#passwordConfirm').select(); return; }
+    if (newPassword === oldPassword) { error('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสเดิม'); $('#passwordNew').select(); return; }
+    const token = readToken();
+    if (!token) { error('ต้องเชื่อม GitHub ในเครื่องนี้ก่อน จึงจะเปลี่ยนรหัสผ่านได้'); $('#githubTitle').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    const button = $('#passwordSave'), label = button.textContent;
+    button.disabled = true; button.textContent = 'กำลังตรวจรหัสผ่านเดิม…';
+    try {
+      const auth = await liveAuth(token);
+      if (await pbkdf2(oldPassword, auth.salt, auth.iterations) !== auth.hash) {
+        passwordFailures++;
+        // Each wrong try waits a little longer, like the login page.
+        await new Promise(resolve => setTimeout(resolve, Math.min(passwordFailures, 5) * 800));
+        error('รหัสผ่านเดิมไม่ถูกต้อง'); $('#passwordOld').select(); return;
+      }
+      button.textContent = 'กำลังบันทึกรหัสใหม่…';
+      const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+      const next = { salt, iterations: 310000, hash: await pbkdf2(newPassword, salt, 310000) };
+      const file = '// Written by the owner page or scripts/set-admin-password.cjs. Holds only a salted hash, never the password.\nwindow.EARN_ARM_ADMIN_AUTH = ' + JSON.stringify(next) + ';\n';
+      await commitFile(token, AUTH_FILE, file, 'Change the owner page password');
+      // Stay signed in here: whichever store held the old session now holds the new hash.
+      for (const store of [sessionStorage, localStorage]) try { if (store.getItem(AUTH_KEY)) store.setItem(AUTH_KEY, next.hash); } catch {}
+      window.EARN_ARM_ADMIN_AUTH = next; passwordFailures = 0;
+      $('#passwordForm').reset();
+      notify('เปลี่ยนรหัสผ่านแล้ว รหัสใหม่ใช้ได้ภายในไม่กี่นาที');
+    } catch (e) {
+      console.error(e);
+      error(e.status === 401 || e.status === 403 ? 'token นี้ไม่มีสิทธิ์เขียน repo กรุณาเชื่อม GitHub ใหม่' : 'เปลี่ยนรหัสผ่านไม่สำเร็จ กรุณาลองใหม่เมื่ออินเทอร์เน็ตพร้อม');
+    } finally { button.disabled = false; button.textContent = label; }
+  }
+
   async function withButton(button, busyText, work) {
     const label = button.textContent; button.disabled = true; button.textContent = busyText;
     try { await work(); } catch { notify('เตรียมไฟล์ไม่สำเร็จ กรุณาลองใหม่เมื่ออินเทอร์เน็ตพร้อม'); } finally { button.disabled = false; button.textContent = label; }
@@ -305,6 +368,7 @@
     $$('[data-field]').forEach(e => e.addEventListener('input', () => { const key = e.dataset.field; if (key === 'date' && !validDate(e.value) || key === 'start' && !e.value) return; cfg[key] = e.value; changed(); }));
     $('#demoCheck').addEventListener('change', e => { cfg.demo = e.target.checked; changed(); });
     bindGallery();
+    $('#passwordForm').addEventListener('submit', e => { e.preventDefault(); changePassword(); });
     $('#githubSave').addEventListener('click', e => withButton(e.currentTarget, 'กำลังตรวจ token…', async () => {
       const token = $('#githubToken').value.trim(); if (!token) { notify('วาง token ก่อนกดเชื่อม'); return; }
       try { await checkToken(token); } catch (error) { notify(error.status === 401 ? 'token ไม่ถูกต้องหรือหมดอายุ' : error.status === 404 ? 'token นี้เข้า repo ' + GITHUB.repo + ' ไม่ได้' : error.message); return; }

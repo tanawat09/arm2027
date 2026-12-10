@@ -3,6 +3,7 @@
 // so the GIF loops without a jump, and every frame shows all the text (LINE uses the first frame as the thumbnail).
 // Usage: swift share/make-cover-gif.swift dist/assets/earn-arm-save-the-date.jpg dist/assets/earn-arm-monogram.png out.gif [scale]
 // A .jpg output path writes one still frame instead (used as the LINE card picture). HINT="…" changes the bottom line.
+// An output path ending in / writes every frame as numbered JPEGs into that folder (FPS=30 for smooth video).
 import AppKit
 import ImageIO
 import UniformTypeIdentifiers
@@ -12,7 +13,7 @@ let photo = NSImage(contentsOfFile: args[1])!
 let monogram = NSImage(contentsOfFile: args[2])!
 let outPath = args[3]
 let scale = CGFloat(Double(args.count > 4 ? args[4] : "0.5")!)
-let fps = 10.0, duration = 5.0
+let fps = Double(ProcessInfo.processInfo.environment["FPS"] ?? "10")!, duration = 5.0
 let W: CGFloat = 1024, H: CGFloat = 1536
 let PW = Int(W * scale), PH = Int(H * scale)
 
@@ -108,6 +109,14 @@ if outPath.hasSuffix(".jpg") {
   try! jpg.write(to: URL(fileURLWithPath: outPath)); print("still \(PW)x\(PH) \(jpg.count) bytes"); exit(0)
 }
 let count = Int(duration * fps)
+if outPath.hasSuffix("/") {
+  try! FileManager.default.createDirectory(atPath: outPath, withIntermediateDirectories: true)
+  for i in 0..<count {
+    let jpg = NSBitmapImageRep(cgImage: frame(Double(i) / fps)).representation(using: .jpeg, properties: [.compressionFactor: 0.95])!
+    try! jpg.write(to: URL(fileURLWithPath: outPath + String(format: "frame-%03d.jpg", i)))
+  }
+  print("frames \(count) size \(PW)x\(PH) in \(outPath)"); exit(0)
+}
 let dest = CGImageDestinationCreateWithURL(URL(fileURLWithPath: outPath) as CFURL, UTType.gif.identifier as CFString, count, nil)!
 CGImageDestinationSetProperties(dest, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
 for i in 0..<count {

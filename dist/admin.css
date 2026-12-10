@@ -153,3 +153,4 @@ code { font-size: 12px; background: #f6e7da; padding: 1px 5px; border-radius: 4p
 
 /* LINE send button beside each guest link. */
 .small-button.line-send{background:#06c755;border-color:#06c755;color:#fff;margin-right:6px}
+#passwordForm .login-error { margin-top: -4px; }
