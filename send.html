@@ -63,9 +63,22 @@ button.send:disabled{opacity:.5;cursor:default}
   const status = (message, isError) => { $('#status').textContent = message; $('#status').classList.toggle('error', Boolean(isError)); };
   const guestName = () => $('#guestName').value.trim().replace(/\s+/g, ' ').slice(0, 60);
   const cardUrl = name => { const url = new URL(SITE); if (name) url.searchParams.set('to', name); return url.href; };
-  // Share-on link for whoever receives the card: LINE's own share screen with the card link (no guest name),
-  // so it works for any LINE user and does not need this LIFF app.
-  const shareOnUrl = () => 'https://line.me/R/share?text=' + encodeURIComponent(text.title + '\n' + SITE);
+  const hasLiffId = () => /^\d{8,12}-[A-Za-z0-9]{6,12}$/.test(config.liffId || '');
+  // Share-on button in the card: opens this page in share mode, which sends the same picture card (without a
+  // guest name) to whichever chats the person picks. Without a LIFF ID it falls back to LINE's text share.
+  const shareOnUrl = () => hasLiffId() ? 'https://liff.line.me/' + config.liffId + '?share=1' : 'https://line.me/R/share?text=' + encodeURIComponent(text.title + '\n' + SITE);
+  // Before liff.init the query is still packed into liff.state; afterwards it is restored as ?share=1.
+  const isShareMode = () => { const q = new URLSearchParams(location.search); return q.get('share') === '1' || /(^|[?&])share=1(&|$)/.test(q.get('liff.state') || ''); };
+  let shareMode = isShareMode();
+  function applyShareMode() {
+    if (!shareMode) return;
+    $('#guestName').value = '';
+    for (const el of [$('label[for="guestName"]'), $('#guestName'), $('small.help')]) if (el) el.hidden = true;
+    $('h1').textContent = 'แชร์การ์ดให้เพื่อน';
+    $('.lead').textContent = 'เลือกเพื่อนหรือกลุ่ม แล้วการ์ดเชิญจะถูกส่งไปในแชทนั้น';
+    $('#sendButton').textContent = 'เลือกเพื่อนหรือกลุ่ม แล้วแชร์';
+    renderPreview();
+  }
 
   function renderPreview() {
     const name = guestName();
@@ -97,10 +110,16 @@ button.send:disabled{opacity:.5;cursor:default}
   }
 
   async function send() {
-    const name = guestName();
+    const name = shareMode ? '' : guestName();
     $('#sendButton').disabled = true; status('กำลังเปิดหน้าเลือกเพื่อน…');
     try {
       const result = await liff.shareTargetPicker([message(name)], { isMultiple: true });
+      if (shareMode) {
+        status(result ? 'แชร์การ์ดแล้ว ♡' : 'ยกเลิกการแชร์');
+        // Back to the chat after a share; nothing else to do on this page.
+        if (result && liff.isInClient()) setTimeout(() => liff.closeWindow(), 900);
+        return;
+      }
       status(result ? 'ส่งการ์ด' + (name ? 'ถึง ' + name : '') + ' แล้ว ♡' : 'ยกเลิกการส่ง');
     } catch (error) {
       console.error(error);
@@ -123,16 +142,20 @@ button.send:disabled{opacity:.5;cursor:default}
   const early = new URLSearchParams(location.search).get('to');
   if (early) $('#guestName').value = early;
   renderPreview();
+  applyShareMode();
 
-  if (!/^\d{8,12}-[A-Za-z0-9]{6,12}$/.test(config.liffId || '')) { $('#setupNotice').hidden = false; status('ยังส่งไม่ได้', true); return; }
+  if (!hasLiffId()) { $('#setupNotice').hidden = false; status('ยังส่งไม่ได้', true); return; }
   if (!window.liff) { status('โหลดระบบของ LINE ไม่ได้ กรุณาลองใหม่', true); return; }
   liff.init({ liffId: config.liffId }).then(() => {
     // liff.line.me/<id>?to=name arrives here with ?to= restored after init.
     const to = new URLSearchParams(location.search).get('to');
-    if (to && !$('#guestName').value) { $('#guestName').value = to; renderPreview(); }
+    if (!shareMode && isShareMode()) { shareMode = true; applyShareMode(); }
+    if (to && !shareMode && !$('#guestName').value) { $('#guestName').value = to; renderPreview(); }
     if (!liff.isLoggedIn()) { status('กำลังเข้าสู่ระบบ LINE…'); liff.login({ redirectUri: location.href }); return; }
     if (!liff.isApiAvailable('shareTargetPicker')) { status('LINE เวอร์ชันนี้ส่งการ์ดไม่ได้ กรุณาอัปเดตแอป LINE หรือเปิดหน้านี้ในแอป LINE', true); return; }
     $('#sendButton').disabled = false; status('พร้อมส่ง');
+    // Someone tapped "แชร์การ์ดต่อให้เพื่อน" in a card: go straight to the friend picker.
+    if (shareMode) send();
   }).catch(error => { console.error(error); status('เชื่อมต่อ LINE ไม่ได้: ' + (error && error.message || ''), true); });
 })();
 </script>
