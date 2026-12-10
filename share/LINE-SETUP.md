@@ -43,6 +43,6 @@ LIFF ID ไม่ใช่รหัสลับ ส่งในแชทได�
 ## ค่าที่สร้างแล้ว (9 ธันวาคม 2569)
 
 - Provider: Earn & Arm
-- Channel: Earn & Arm Wedding (LINE Login, Channel ID 2013079509, สถานะ Developing)
+- Channel: Earn & Arm Wedding (LINE Login, Channel ID 2013079509, สถานะ Published ตั้งแต่ 10 ธันวาคม 2569 · ย้อนกลับเป็น Developing ไม่ได้)
 - LIFF app: ส่งการ์ดเชิญ · LIFF ID `2013079509-PW1IEwXT` · https://liff.line.me/2013079509-PW1IEwXT
 - shareTargetPicker: เปิดแล้ว
