@@ -230,6 +230,16 @@
     for (const photo of out.gallery || []) { photo.src = await swap(photo.src); delete photo.bytes; }
     return { out, files };
   }
+  // The card page as it is on the web right now (gh-pages), read through the API so it is never a cached copy.
+  // Saving builds on this copy, not on the one loaded when this page was opened, so layout changes published
+  // in the meantime are kept.
+  async function latestPage(token) {
+    const response = await fetch('https://api.github.com/repos/' + GITHUB.owner + '/' + GITHUB.repo + '/contents/index.html?ref=' + GITHUB.targets[0].branch, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' } });
+    if (!response.ok) throw Object.assign(Error('GitHub ' + response.status), { status: response.status });
+    const html = await response.text();
+    if (!/<script type="application\/json" id="card-data">/.test(html)) throw Error('card page has no card-data');
+    return html;
+  }
   async function publish(progress) {
     const token = readToken();
     if (!token) { switchTab('share'); setView('edit'); $('#githubTitle').scrollIntoView({ block: 'start', behavior: 'smooth' }); throw Object.assign(Error('no-token'), { quiet: true }); }
@@ -237,7 +247,7 @@
     progress('กำลังเตรียมไฟล์…');
     const { out, files } = await publishedCopy();
     const json = JSON.stringify(out).replaceAll('<', '\\u003c');
-    const page = siteHtml.replace(/(<script type="application\/json" id="card-data">)[\s\S]*?(<\/script>)/, (_, open, close) => open + json + close);
+    const page = (await latestPage(token)).replace(/(<script type="application\/json" id="card-data">)[\s\S]*?(<\/script>)/, (_, open, close) => open + json + close);
     // Blobs belong to the whole repo, so each file is sent once and used on both branches.
     const blobs = new Map(); let sent = 0;
     for (const [path, base64] of files) { progress('กำลังอัปโหลดไฟล์ ' + (++sent) + ' / ' + files.size + '…'); blobs.set(path, (await github('/git/blobs', token, { method: 'POST', body: JSON.stringify({ content: base64, encoding: 'base64' }) })).sha); }
