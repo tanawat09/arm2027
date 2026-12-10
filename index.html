@@ -391,6 +391,8 @@
 /* Parents' names and the couple's names: same typeface instead of the Charm script (Noto Sans Thai is loaded up to weight 600). */
 #invitation .host-families p{font-family:'Noto Sans Thai',sans-serif;font-size:17px;line-height:1.9}
 #invitation .full-names span{font-family:'Noto Sans Thai',sans-serif;font-weight:600}
+/* The nickname is a span inside the name span, so the name's 1.22em would apply twice; keep it the same size as the full name. */
+#invitation .full-names .nickname{font-size:1em}
 /* The & between Earn and Arm: same typeface as the names, upright so it reads as a plain &, gold gradient kept. */
 .hero h1 .amp{font-family:'Cormorant Garamond',Georgia,serif;font-style:normal;font-weight:500;font-size:1em;vertical-align:baseline}
 /* Venue name and the venue label on the route map. */
