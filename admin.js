@@ -422,6 +422,7 @@
       const saved = await new Promise((resolve, reject) => { const r = db.transaction('draft').objectStore('draft').get('current'); r.onsuccess = () => resolve(r.result); r.onerror = reject; });
       if (saved && validDate(saved.date)) {
         cfg = { ...cfg, ...saved }; delete cfg.guestMode;
+        cfg.groomParents = cfg.groomParents?.replace(/^นายถนัต(?= สามารถ(?:\n|$))/, 'นายถนัด');
         if (saved.musicRevision !== initial.musicRevision) for (const key of ['music', 'musicName', 'musicSource', 'fileStart', 'fileEnd', 'fileLoop', 'musicRevision']) cfg[key] = initial[key];
       }
     } catch { db = null; }
